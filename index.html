@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precificação · Painel Pessoal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">R$</div>
+        <div>
+          <h1>Precificação</h1>
+          <p>Painel pessoal de propostas</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-tab="simulador">
+          <span class="nav-dot"></span>
+          Simulador &amp; 3 Pacotes
+        </button>
+        <button class="nav-item" data-tab="clientes">
+          <span class="nav-dot"></span>
+          Clientes &amp; Recorrência
+        </button>
+        <button class="nav-item" data-tab="projecao">
+          <span class="nav-dot"></span>
+          Projeção de MRR
+        </button>
+        <button class="nav-item" data-tab="guia">
+          <span class="nav-dot"></span>
+          Tabela &amp; Guia Rápido
+        </button>
+      </nav>
+
+      <div class="sidebar-goal">
+        <div class="goal-header">
+          <span>Meta mensal</span>
+          <button id="edit-goal-btn" class="text-btn" type="button">Editar</button>
+        </div>
+        <div class="goal-values">
+          <strong id="sidebar-current-total">R$ 0</strong>
+          <span id="sidebar-goal-target">de R$ 5.000</span>
+        </div>
+        <div class="progress-track">
+          <div id="sidebar-goal-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <small id="sidebar-goal-percent">0% da meta atingida</small>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="golden-rule">
+          <strong>Regra de ouro:</strong> você cobra pelo valor que entrega, não pelas horas que levou.
+        </p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Simulador &amp; Gerador de 3 Pacotes</h2>
+          <p id="page-subtitle">Monte propostas ancoradas em valor, com opção essencial, completa e premium.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="export-data-btn" class="btn btn-ghost" type="button">Exportar JSON</button>
+          <label class="btn btn-ghost file-label">
+            Importar JSON
+            <input id="import-data-input" type="file" accept=".json" hidden />
+          </label>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Indicadores pessoais">
+        <article class="kpi-card">
+          <span class="kpi-label">MRR Ativo (Recorrência)</span>
+          <strong id="kpi-mrr" class="kpi-value">R$ 0</strong>
+          <span id="kpi-mrr-sub" class="kpi-sub">0 contratos recorrentes</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Projetos Fechados (Único)</span>
+          <strong id="kpi-onetime" class="kpi-value">R$ 0</strong>
+          <span id="kpi-onetime-sub" class="kpi-sub">0 projetos fechados</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Em Negociação (Pipeline)</span>
+          <strong id="kpi-pipeline" class="kpi-value">R$ 0</strong>
+          <span id="kpi-pipeline-sub" class="kpi-sub">0 orçamentos abertos</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Ticket Médio (Setup)</span>
+          <strong id="kpi-ticket" class="kpi-value">R$ 0</strong>
+          <span class="kpi-sub">Baseado nos fechamentos</span>
+        </article>
+      </section>
+
+      <!-- TAB 1: SIMULADOR -->
+      <section id="tab-simulador" class="tab-panel active">
+        <div class="sim-layout">
+          <div class="card sim-controls">
+            <h3>1. Contexto do Projeto</h3>
+
+            <div class="form-group">
+              <label for="client-name">Nome do cliente ou negócio</label>
+              <input id="client-name" type="text" placeholder="Ex.: Clínica Sorriso, Barbearia Central" />
+            </div>
+
+            <div class="form-group">
+              <label for="client-pain">Qual dor o projeto resolve? (Valor antes do preço)</label>
+              <input id="client-pain" type="text" placeholder="Ex.: Perde clientes por não aparecer no Google e demorar no WhatsApp" />
+            </div>
+
+            <div class="form-group">
+              <label for="project-type">Tipo de projeto</label>
+              <select id="project-type"></select>
+              <small id="project-range-hint" class="hint"></small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="complexity">Complexidade</label>
+                <select id="complexity">
+                  <option value="0.85">Simples (0.85x)</option>
+                  <option value="1" selected>Padrão (1.0x)</option>
+                  <option value="1.25">Alta (1.25x)</option>
+                  <option value="1.5">Muito complexa (1.5x)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="client-size">Porte do cliente</label>
+                <select id="client-size">
+                  <option value="0.9">Autônomo / Micro (0.9x)</option>
+                  <option value="1" selected>Pequeno negócio (1.0x)</option>
+                  <option value="1.3">Empresa média (1.3x)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggles-group">
+              <label class="toggle-item">
+                <input id="is-urgent" type="checkbox" />
+                <span>Urgência na entrega (+25%)</span>
+              </label>
+              <label class="toggle-item">
+                <input id="is-first-case" type="checkbox" />
+                <span>Primeiro case / portfólio (-35% com pedido de indicação)</span>
+              </label>
+              <label class="toggle-item">
+                <input id="free-site-hook" type="checkbox" />
+                <span>Estratégia "Site grátis" que puxa recorrência + bot</span>
+              </label>
+            </div>
+
+            <hr class="divider" />
+
+            <h3>2. Recorrência e Custos Repassados</h3>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="site-maint">Manutenção do site (R$/mês)</label>
+                <input id="site-maint" type="number" min="0" step="10" value="100" />
+                <small class="hint">Referência: R$ 50 a R$ 200/mês</small>
+              </div>
+              <div class="form-group">
+                <label for="bot-maint">Manutenção do bot (R$/mês)</label>
+                <input id="bot-maint" type="number" min="0" step="10" value="0" />
+                <small class="hint">Referência: R$ 100 a R$ 400/mês</small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="hosting-fee">Hospedagem gerenciada (R$/mês)</label>
+                <input id="hosting-fee" type="number" min="0" step="10" value="50" />
+                <small class="hint">Referência: R$ 30 a R$ 100/mês</small>
+              </div>
+              <div class="form-group">
+                <label for="domain-cost">Domínio anual repassado (R$/ano)</label>
+                <input id="domain-cost" type="number" min="0" step="5" value="50" />
+                <small class="hint">Referência: R$ 40 a R$ 60/ano</small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="min-months">Compromisso mínimo de manutenção (meses)</label>
+              <input id="min-months" type="number" min="1" max="24" value="3" />
+              <small class="hint">Recomendado: mínimo 3 meses de compromisso</small>
+            </div>
+          </div>
+
+          <div class="sim-results">
+            <div class="packages-grid" id="packages-grid">
+              <!-- Cards gerados via JS -->
+            </div>
+
+            <div class="card proposal-box">
+              <div class="proposal-header">
+                <div>
+                  <h3>Proposta pronta para enviar</h3>
+                  <p>Estrutura com valor antes do preço e 3 opções para aumentar o ticket.</p>
+                </div>
+                <div class="proposal-actions">
+                  <button id="copy-proposal-btn" class="btn btn-primary" type="button">Copiar para WhatsApp</button>
+                  <button id="save-proposal-btn" class="btn btn-secondary" type="button">Salvar no Pipeline</button>
+                </div>
+              </div>
+              <textarea id="proposal-preview" rows="10" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CLIENTES & RECORRÊNCIA -->
+      <section id="tab-clientes" class="tab-panel">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h3>Clientes, Orçamentos e Contratos Recorrentes</h3>
+              <p>Acompanhe propostas em aberto, projetos fechados e sua base mensal (MRR).</p>
+            </div>
+            <div class="panel-actions">
+              <select id="filter-status" aria-label="Filtrar por status">
+                <option value="all">Todos os status</option>
+                <option value="orcamento">Em negociação</option>
+                <option value="fechado">Fechado (único)</option>
+                <option value="recorrente">Recorrente ativo</option>
+                <option value="pausado">Pausado / perdido</option>
+              </select>
+              <button id="new-client-btn" class="btn btn-primary" type="button">+ Novo registro</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Projeto</th>
+                  <th>Setup (Único)</th>
+                  <th>Recorrência (/mês)</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="clients-tbody">
+                <!-- Linhas geradas via JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="clients-empty" class="empty-state" hidden>
+            <p>Nenhum registro ainda. Salve uma simulação ou adicione um cliente manualmente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROJEÇÃO DE MRR -->
+      <section id="tab-projecao" class="tab-panel">
+        <div class="proj-layout">
+          <div class="card">
+            <h3>A Recorrência é o Ouro</h3>
+            <p class="muted">
+              A venda única paga o mês. A recorrência paga o aluguel. Simule quantos clientes recorrentes você precisa para atingir sua meta mensal.
+            </p>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sim-sites-qty">Clientes com manutenção de site</label>
+                <strong id="sim-sites-val">5 clientes</strong>
+              </div>
+              <input id="sim-sites-qty" type="range" min="0" max="40" value="5" />
+              <div class="slider-sub">
+                <span>Ticket mensal:</span>
+                <input id="sim-sites-price" type="number" min="0" step="10" value="100" />
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sim-bots-qty">Clientes com manutenção de bot</label>
+                <strong id="sim-bots-val">2 clientes</strong>
+              </div>
+              <input id="sim-bots-qty" type="range" min="0" max="30" value="2" />
+              <div class="slider-sub">
+                <span>Ticket mensal:</span>
+                <input id="sim-bots-price" type="number" min="0" step="10" value="200" />
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sim-host-qty">Clientes com hospedagem gerenciada</label>
+                <strong id="sim-host-val">5 clientes</strong>
+              </div>
+              <input id="sim-host-qty" type="range" min="0" max="40" value="5" />
+              <div class="slider-sub">
+                <span>Ticket mensal:</span>
+                <input id="sim-host-price" type="number" min="0" step="10" value="50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card proj-summary">
+            <h3>Resultado da Projeção</h3>
+            <div class="proj-big">
+              <span>MRR Projetado</span>
+              <strong id="proj-mrr">R$ 1.150 / mês</strong>
+            </div>
+            <div class="proj-metrics">
+              <div class="proj-metric">
+                <span>Receita recorrente anual</span>
+                <strong id="proj-annual">R$ 13.800 / ano</strong>
+              </div>
+              <div class="proj-metric">
+                <span>Cobertura da sua meta mensal</span>
+                <strong id="proj-goal-pct">23%</strong>
+              </div>
+            </div>
+            <div class="proj-breakdown" id="proj-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TABELA & GUIA -->
+      <section id="tab-guia" class="tab-panel">
+        <div class="guide-grid">
+          <div class="card">
+            <h3>Projetos (Valor fechado, uma vez)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tipo de projeto</th>
+                    <th>O que inclui</th>
+                    <th>Referência</th>
+                  </tr>
+                </thead>
+                <tbody id="ref-projects-tbody"></tbody>
+              </table>
+            </div>
+            <p class="callout">
+              Referência real: site institucional + área admin de contabilidade fechou em <strong>R$ 4.900</strong>. Landing page de negócio pequeno, em torno de <strong>R$ 500 a R$ 800</strong>.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Recorrência (Todo mês)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Serviço recorrente</th>
+                    <th>O que é</th>
+                    <th>Referência</th>
+                  </tr>
+                </thead>
+                <tbody id="ref-recurring-tbody"></tbody>
+              </table>
+            </div>
+            <p class="callout">
+              Cobre a manutenção por <strong>no mínimo 3 meses</strong> de compromisso. É o que garante correção, ajuste e sua receita previsível.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Passo a passo pra chegar no número</h3>
+            <ol class="guide-list">
+              <li><strong>Entenda a dor:</strong> um site que resolve "perco cliente por não ter onde mostrar meu trabalho" vale mais que "queria um site".</li>
+              <li><strong>Escolha a faixa</strong> na tabela pelo tipo de projeto.</li>
+              <li><strong>Ajuste pra cima ou pra baixo</strong> conforme complexidade, tamanho do cliente, primeiro case e urgência.</li>
+              <li><strong>Monte 3 opções:</strong> essencial, completo e premium. A do meio é a que mais fecha.</li>
+              <li><strong>Apresente o valor antes do preço:</strong> liste o que ele leva, depois o número.</li>
+              <li><strong>Ofereça recorrência:</strong> sempre tente amarrar manutenção ou bot mensal.</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h3>Checklist Anti-Erro &amp; Custos Repassados</h3>
+            <ul class="error-list">
+              <li><strong>Não cobrar barato demais:</strong> barato atrai cliente ruim e queima seu fôlego.</li>
+              <li><strong>Não esquecer da manutenção:</strong> você entrega e some da receita sem recorrência.</li>
+              <li><strong>Cobrar fora do escopo:</strong> todo "só mais uma coisinha" vira orçamento à parte no contrato.</li>
+              <li><strong>Não falar preço antes do valor:</strong> nunca dê preço no primeiro "oi".</li>
+            </ul>
+            <hr class="divider" />
+            <ul class="cost-list">
+              <li><strong>Domínio:</strong> R$ 40 a R$ 60/ano (repasse ao cliente; só compre após pagamento).</li>
+              <li><strong>Hospedagem:</strong> comece de graça na Vercel com o link deles.</li>
+              <li><strong>Créditos de IA / mensagens do bot:</strong> entram na mensalidade do bot.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal simples para adicionar/editar cliente manualmente ou editar meta -->
+  <dialog id="modal-dialog" class="modal">
+    <form id="modal-form" method="dialog">
+      <h3 id="modal-title">Novo registro</h3>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
